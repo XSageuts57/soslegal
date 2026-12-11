@@ -1,9 +1,18 @@
+
 'use client';
 
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Search, Phone, Mail } from 'lucide-react';
+import {
+  Menu,
+  X,
+  Search,
+  Phone,
+  Mail,
+  Radio,
+  CalendarDays,
+} from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { CONTACT_INFO } from '@/lib/constants';
 
@@ -18,73 +27,54 @@ const navItems = [
 
 export function Header() {
   const pathname = usePathname();
+
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  // Guardamos la ruta en la que se abrió el menú
-  const [menuOpenedAtPath, setMenuOpenedAtPath] = useState<string | null>(null);
 
-  // Detectar scroll
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
+
     window.addEventListener('scroll', handleScroll);
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Bloquear scroll del body cuando el menú móvil está abierto
   useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    document.body.style.overflow = isMobileMenuOpen ? 'hidden' : '';
+
     return () => {
       document.body.style.overflow = '';
     };
   }, [isMobileMenuOpen]);
 
-  // Derivamos si el menú debe mostrarse: solo si estamos en la misma ruta
-  // en la que se abrió. Si cambia la ruta, se oculta automáticamente sin necesidad de setState.
-  const shouldShowMobileMenu = isMobileMenuOpen && menuOpenedAtPath === pathname;
 
-  // Helper: detecta si el enlace es la ruta activa
+
   const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
     return pathname === href || pathname.startsWith(`${href}/`);
-  };
-
-  // Handlers explícitos
-  const toggleMobileMenu = () => {
-    if (isMobileMenuOpen) {
-      setIsMobileMenuOpen(false);
-      setMenuOpenedAtPath(null);
-    } else {
-      setIsMobileMenuOpen(true);
-      setMenuOpenedAtPath(pathname);
-    }
   };
 
   const closeMobileMenu = () => {
     setIsMobileMenuOpen(false);
-    setMenuOpenedAtPath(null);
   };
 
   return (
-    <header
-      className={`fixed w-full top-0 z-50 transition-all duration-500 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-lg py-2'
-          : 'bg-white/80 backdrop-blur-sm shadow-sm py-4'
-      }`}
-    >
-      <div className="container mx-auto">
-        {/* ===== Barra superior con contacto ===== */}
+<header
+  className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
+    isScrolled
+      ? 'bg-white/95 backdrop-blur-md shadow-md'
+      : 'bg-white/90 backdrop-blur-sm shadow-sm'
+  }`}
+>
+      <div className="container mx-auto px-4 lg:px-0">
+
+        {/* BARRA SUPERIOR - SOLO DESKTOP */}
         <div
-          className={`hidden lg:flex justify-end items-center gap-6 text-sm transition-opacity duration-500 ${
+          className={`hidden lg:flex justify-end items-center gap-6 text-sm transition-all duration-300 ${
             isScrolled
-              ? 'opacity-0 h-0 overflow-hidden'
-              : 'opacity-100 h-auto py-2 border-b border-[#d4c9bc]/30'
+              ? 'h-0 opacity-0 overflow-hidden'
+              : 'h-auto opacity-100 py-2 border-b border-[#d4c9bc]/30'
           }`}
         >
           <a
@@ -96,7 +86,9 @@ export function Header() {
             <Phone size={14} />
             <span>{CONTACT_INFO.phone}</span>
           </a>
+
           <div className="w-px h-4 bg-[#d4c9bc]/50" />
+
           <a
             href={`mailto:${CONTACT_INFO.email}`}
             className="flex items-center gap-2 text-[#4a4a4a] hover:text-[#cfa36f] transition-colors"
@@ -104,134 +96,219 @@ export function Header() {
             <Mail size={14} />
             <span>{CONTACT_INFO.email}</span>
           </a>
+
           <div className="w-px h-4 bg-[#d4c9bc]/50" />
+
           <Link
             href="/radar-legislativo"
             className="text-[#4a4a4a] hover:text-[#cfa36f] transition-colors"
           >
             <span>📡 Radar Legislativo</span>
           </Link>
+
           <div className="w-px h-4 bg-[#d4c9bc]/50" />
+
           <Link
             href="/suscripcion"
             className="text-[#4a4a4a] hover:text-[#cfa36f] transition-colors"
           >
             <span>✉️ Agenda Pública</span>
           </Link>
+
           <div className="w-px h-4 bg-[#d4c9bc]/50" />
+
           <Link
             href="/buscar"
+            aria-label="Buscar"
             className="text-[#4a4a4a] hover:text-[#cfa36f] transition-colors"
           >
             <Search size={14} />
           </Link>
         </div>
 
-        {/* ===== Barra principal ===== */}
-        <div className="flex items-center justify-between py-3">
-          {/* Logo */}
-          <Link href="/" className="flex items-center group">
-            <div className="relative w-12 h-12 md:w-14 md:h-14 mr-3">
+        {/* HEADER PRINCIPAL */}
+        <div className="flex items-center justify-between py-2.5 lg:py-3">
+
+          {/* LOGO + NOMBRE DE LA FIRMA */}
+          <Link
+            href="/"
+            onClick={closeMobileMenu}
+            className="flex items-center gap-2.5 group min-w-0"
+          >
+            <div className="relative w-11 h-11 sm:w-12 sm:h-12 lg:w-14 lg:h-14 shrink-0">
               <Image
                 src="/images/logososlegal.png"
-                alt="SOSLEGAL - Think Tank"
+                alt="SOSLEGAL"
                 fill
+                sizes="56px"
                 className="object-contain group-hover:scale-105 transition-transform duration-300"
                 priority
               />
             </div>
-            <div className="hidden sm:block">
-              <span className="text-xl md:text-2xl font-bold text-[#1a1a1a] group-hover:text-[#cfa36f] transition-colors">
-                SOS
-                <span className="text-[#cfa36f] group-hover:text-[#1a1a1a] transition-colors">
-                  LEGAL
-                </span>
+
+            <div className="flex flex-col">
+              <span className="text-lg sm:text-xl lg:text-2xl font-bold tracking-tight text-[#1a1a1a] leading-tight group-hover:text-[#cfa36f] transition-colors">
+                SOS<span className="text-[#cfa36f]">LEGAL</span>
               </span>
-              <span className="block text-[10px] font-medium text-[#4a4a4a] tracking-wider uppercase">
+
+              <span className="text-[9px] sm:text-[10px] font-medium text-[#4a4a4a] tracking-[0.18em] uppercase">
                 Think Tank
               </span>
             </div>
           </Link>
 
-          {/* Navegación desktop */}
-          <nav className="hidden lg:flex items-center gap-8">
+          {/* NAVEGACIÓN DESKTOP */}
+          <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
             {navItems.map((item) => {
               const active = isActive(item.href);
+
               return (
                 <Link
                   key={item.name}
                   href={item.href}
-                  className={`font-medium transition-colors relative group text-sm ${
+                  className={`font-medium transition-colors relative group text-sm whitespace-nowrap ${
                     active
                       ? 'text-[#cfa36f]'
                       : 'text-[#1a1a1a] hover:text-[#cfa36f]'
                   }`}
                 >
                   {item.name}
+
                   <span
-                    className={`absolute -bottom-1 left-0 h-0.5 bg-[#cfa36f] transition-all ${
+                    className={`absolute -bottom-1 left-0 h-0.5 bg-[#cfa36f] transition-all duration-300 ${
                       active ? 'w-full' : 'w-0 group-hover:w-full'
                     }`}
                   />
                 </Link>
               );
             })}
+
             <Link
               href="/suscripcion"
-              className="bg-[#cfa36f] hover:bg-[#b8925e] text-white px-6 py-2.5 rounded-md transition-all hover:shadow-lg hover:scale-105 font-medium text-sm"
+              className="bg-[#cfa36f] hover:bg-[#b8925e] text-white px-5 xl:px-6 py-2.5 rounded-md transition-all hover:shadow-lg font-medium text-sm whitespace-nowrap"
             >
               Suscríbete
             </Link>
           </nav>
 
-          {/* Botón menú móvil */}
+          {/* BOTÓN MENÚ MÓVIL */}
           <button
-            className="lg:hidden text-[#1a1a1a] hover:text-[#cfa36f] transition-colors p-2"
-            onClick={toggleMobileMenu}
-            aria-label={shouldShowMobileMenu ? 'Cerrar menú' : 'Abrir menú'}
+            type="button"
+            className="lg:hidden flex items-center justify-center w-10 h-10 rounded-lg text-[#1a1a1a] hover:bg-[#f5f2ed] hover:text-[#cfa36f] transition-colors"
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            aria-label={isMobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={isMobileMenuOpen}
           >
-            {shouldShowMobileMenu ? <X size={24} /> : <Menu size={24} />}
+            {isMobileMenuOpen ? <X size={25} /> : <Menu size={25} />}
           </button>
         </div>
 
-        {/* ===== Menú móvil ===== */}
-        {shouldShowMobileMenu && (
-          <div className="lg:hidden bg-white border-t border-[#d4c9bc]/30 py-4 px-4">
+        {/* MENÚ MÓVIL */}
+        <div
+          className={`lg:hidden fixed inset-x-0 top-full bg-white shadow-xl border-t border-[#d4c9bc]/30 transition-all duration-300 overflow-y-auto ${
+            isMobileMenuOpen
+              ? 'opacity-100 visible translate-y-0'
+              : 'opacity-0 invisible -translate-y-2 pointer-events-none'
+          }`}
+          style={{ maxHeight: 'calc(100dvh - 68px)' }}
+        >
+          <div className="px-5 py-5">
+
+            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#9a8b79] mb-3">
+              Navegación principal
+            </p>
+
             <nav className="flex flex-col gap-1">
               {navItems.map((item) => {
                 const active = isActive(item.href);
+
                 return (
                   <Link
                     key={item.name}
                     href={item.href}
-                    className={`px-3 py-2.5 rounded-md font-medium transition-colors ${
-                      active
-                        ? 'bg-[#cfa36f]/10 text-[#cfa36f]'
-                        : 'text-[#1a1a1a] hover:bg-[#f5f2ed] hover:text-[#cfa36f]'
-                    }`}
                     onClick={closeMobileMenu}
+                    className={`flex items-center justify-between px-4 py-3.5 rounded-lg text-sm font-medium transition-colors ${
+                      active
+                        ? 'bg-[#cfa36f]/10 text-[#b8925e]'
+                        : 'text-[#1a1a1a] hover:bg-[#f5f2ed]'
+                    }`}
                   >
                     {item.name}
+
+                    {active && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#cfa36f]" />
+                    )}
                   </Link>
                 );
               })}
+            </nav>
+
+            <div className="my-5 border-t border-[#d4c9bc]/40" />
+
+            <p className="text-[10px] uppercase tracking-[0.2em] font-semibold text-[#9a8b79] mb-3">
+              Acceso rápido
+            </p>
+
+            <div className="flex flex-col gap-1">
               <Link
                 href="/radar-legislativo"
-                className="px-3 py-2.5 rounded-md text-[#1a1a1a] hover:bg-[#f5f2ed] hover:text-[#cfa36f] transition-colors font-medium"
                 onClick={closeMobileMenu}
+                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-[#4a4a4a] hover:bg-[#f5f2ed]"
               >
+                <Radio size={17} className="text-[#cfa36f]" />
                 Radar Legislativo
               </Link>
+
+              <Link
+                href="/buscar"
+                onClick={closeMobileMenu}
+                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-[#4a4a4a] hover:bg-[#f5f2ed]"
+              >
+                <Search size={17} className="text-[#cfa36f]" />
+                Buscar
+              </Link>
+
               <Link
                 href="/suscripcion"
-                className="mt-3 bg-[#cfa36f] hover:bg-[#b8925e] text-white px-6 py-3 rounded-md transition-all text-center font-medium"
                 onClick={closeMobileMenu}
+                className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-[#4a4a4a] hover:bg-[#f5f2ed]"
               >
-                Suscríbete
+                <CalendarDays size={17} className="text-[#cfa36f]" />
+                Agenda Pública
               </Link>
-            </nav>
+            </div>
+
+            <Link
+              href="/suscripcion"
+              onClick={closeMobileMenu}
+              className="mt-5 flex items-center justify-center w-full bg-[#cfa36f] hover:bg-[#b8925e] text-white py-3.5 rounded-lg font-semibold text-sm transition-colors"
+            >
+              Suscríbete
+            </Link>
+
+            <div className="mt-5 pt-4 border-t border-[#d4c9bc]/30 flex flex-col gap-3">
+              <a
+                href={`https://wa.me/${CONTACT_INFO.phoneRaw}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 text-xs text-[#4a4a4a]"
+              >
+                <Phone size={15} className="text-[#cfa36f]" />
+                {CONTACT_INFO.phone}
+              </a>
+
+              <a
+                href={`mailto:${CONTACT_INFO.email}`}
+                className="flex items-center gap-3 text-xs text-[#4a4a4a] break-all"
+              >
+                <Mail size={15} className="text-[#cfa36f] shrink-0" />
+                {CONTACT_INFO.email}
+              </a>
+            </div>
+
           </div>
-        )}
+        </div>
+
       </div>
     </header>
   );
